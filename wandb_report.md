@@ -1,5 +1,7 @@
 # DA6401 Assignment 1 - W&B Report
 
+**Name:** Shubham Tiwari  
+**Roll No:** ME22B196  
 **Public W&B Report Link:** [https://wandb.ai/me22b196-indian-institute-of-technology-madras/da6401_assignment1/reportlist](https://wandb.ai/me22b196-indian-institute-of-technology-madras/da6401_assignment1/reportlist)
 
 ---
