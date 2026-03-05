@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Data directories (do not commit dataset files)
+data/
+datasets/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Weights & Biases
+wandb/
+*.wandb
+.netrc
+
+# Saved Models and Weights
+*.npy
+*.npz
+*.pt
+*.pth
+*.h5
+best_model.npy
+best_config.json
+
+# Environment
+.env
+.venv
+env/
+venv/
+ENV/
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

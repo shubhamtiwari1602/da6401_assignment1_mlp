@@ -1,0 +1,74 @@
+"""
+Loss/Objective Functions and Their Derivatives
+Implements: Cross-Entropy, Mean Squared Error (MSE)
+"""
+import numpy as np
+from ann.activations import softmax
+
+
+class CrossEntropyLoss:
+    """
+    Cross-entropy loss with softmax applied internally.
+    Expects raw logits as input and one-hot encoded labels.
+    """
+
+    def forward(self, logits, y_true):
+        """
+        Compute cross-entropy loss.
+        logits: (batch_size, num_classes) raw scores
+        y_true: (batch_size, num_classes) one-hot encoded
+        Returns: scalar loss value
+        """
+        self.probs = softmax(logits)
+        self.y_true = y_true
+        batch_size = logits.shape[0]
+
+        # clip to avoid log(0)
+        clipped = np.clip(self.probs, 1e-12, 1.0 - 1e-12)
+        loss = -np.sum(y_true * np.log(clipped)) / batch_size
+        return loss
+
+    def backward(self):
+        """
+        Gradient of cross-entropy w.r.t. logits.
+        Combined softmax + cross-entropy gradient: (softmax_output - y_true)
+        """
+        return self.probs - self.y_true
+
+
+class MSELoss:
+    """
+    Mean Squared Error loss.
+    Operates directly on logits (no softmax).
+    """
+
+    def forward(self, logits, y_true):
+        """
+        Compute MSE loss.
+        logits: (batch_size, num_classes)
+        y_true: (batch_size, num_classes) one-hot encoded
+        Returns: scalar loss value
+        """
+        self.logits = logits
+        self.y_true = y_true
+        diff = logits - y_true
+        loss = np.mean(np.sum(diff ** 2, axis=1))
+        return loss
+
+    def backward(self):
+        """
+        Gradient of MSE w.r.t. logits.
+        d_loss/d_logits = 2 * (logits - y_true) / num_classes
+        """
+        n_classes = self.logits.shape[1]
+        return 2.0 * (self.logits - self.y_true) / n_classes
+
+
+def get_loss(name):
+    losses = {
+        "cross_entropy": CrossEntropyLoss,
+        "mean_squared_error": MSELoss,
+    }
+    if name not in losses:
+        raise ValueError(f"Unknown loss: {name}. Choose from {list(losses.keys())}")
+    return losses[name]()
