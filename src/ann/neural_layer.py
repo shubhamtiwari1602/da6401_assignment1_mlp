@@ -78,8 +78,10 @@ class NeuralLayer:
             d_z = d_out
 
         # compute gradients for weights and biases
-        self.grad_W = (self.input.T @ d_z) / batch_size
-        self.grad_b = np.mean(d_z, axis=0, keepdims=True)
+        # Do not divide by batch_size here; the loss gradient (d_out)
+        # already incorporates the 1/N factor if the loss is a mean.
+        self.grad_W = self.input.T @ d_z
+        self.grad_b = np.sum(d_z, axis=0, keepdims=True)
 
         # gradient to propagate to previous layer
         d_prev = d_z @ self.W.T

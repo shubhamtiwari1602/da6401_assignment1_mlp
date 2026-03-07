@@ -35,7 +35,7 @@ class CrossEntropyLoss:
     def backward(self, logits=None, y_true=None):
         """
         Gradient of cross-entropy w.r.t. logits.
-        Combined softmax + cross-entropy gradient: (softmax_output - y_true)
+        Combined softmax + cross-entropy gradient: (softmax_output - y_true) / batch_size
         Can be called with (logits, y_true) directly, or after forward().
         """
         if logits is not None and y_true is not None:
@@ -47,7 +47,8 @@ class CrossEntropyLoss:
                 "CrossEntropyLoss.backward() called before forward(). "
                 "Either call forward() first, or pass (logits, y_true) to backward()."
             )
-        return self.probs - self.y_true
+        batch_size = self.probs.shape[0]
+        return (self.probs - self.y_true) / batch_size
 
 
 class MSELoss:
@@ -76,7 +77,7 @@ class MSELoss:
     def backward(self, logits=None, y_true=None):
         """
         Gradient of MSE w.r.t. logits.
-        d_loss/d_logits = 2 * (logits - y_true) / num_classes
+        d_loss/d_logits = 2 * (logits - y_true) / (num_classes * batch_size)
         Can be called with (logits, y_true) directly, or after forward().
         """
         if logits is not None and y_true is not None:
@@ -88,7 +89,8 @@ class MSELoss:
                 "Either call forward() first, or pass (logits, y_true) to backward()."
             )
         n_classes = self.logits.shape[1]
-        return 2.0 * (self.logits - self.y_true) / n_classes
+        batch_size = self.logits.shape[0]
+        return 2.0 * (self.logits - self.y_true) / (n_classes * batch_size)
 
 
 def get_loss(name):
