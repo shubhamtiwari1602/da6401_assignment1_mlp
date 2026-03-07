@@ -77,7 +77,7 @@ class MSELoss:
     def backward(self, logits=None, y_true=None):
         """
         Gradient of MSE w.r.t. logits.
-        d_loss/d_logits = 2 * (logits - y_true) / (num_classes * batch_size)
+        d_loss/d_logits = 2 * (logits - y_true) / batch_size
         Can be called with (logits, y_true) directly, or after forward().
         """
         if logits is not None and y_true is not None:
@@ -88,9 +88,8 @@ class MSELoss:
                 "MSELoss.backward() called before forward(). "
                 "Either call forward() first, or pass (logits, y_true) to backward()."
             )
-        n_classes = self.logits.shape[1]
         batch_size = self.logits.shape[0]
-        return 2.0 * (self.logits - self.y_true) / (n_classes * batch_size)
+        return 2.0 * (self.logits - self.y_true) / batch_size
 
 
 def get_loss(name):
