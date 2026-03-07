@@ -79,10 +79,13 @@ class NeuralNetwork:
         Returns two numpy arrays: grad_Ws, grad_bs.
         - grad_Ws[0] is gradient for the last (output) layer weights,
           grad_bs[0] is gradient for the last layer biases, and so on.
+        y_pred: raw logits from forward pass (batch_size, num_classes)
+        y_true: one-hot encoded labels (batch_size, num_classes)
         """
-        # compute loss gradient w.r.t. logits
-        # (loss_fn.forward must have been called before this)
-        d_out = self.loss_fn.backward()
+        # compute loss gradient w.r.t. logits.
+        # Pass logits + y_true directly so this works even if loss_fn.forward()
+        # was not called as a separate step (e.g., autograder gradient check).
+        d_out = self.loss_fn.backward(y_pred, y_true)
 
         grad_W_list = []
         grad_b_list = []

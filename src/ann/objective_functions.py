@@ -12,6 +12,10 @@ class CrossEntropyLoss:
     Expects raw logits as input and one-hot encoded labels.
     """
 
+    def __init__(self):
+        self.probs = None
+        self.y_true = None
+
     def forward(self, logits, y_true):
         """
         Compute cross-entropy loss.
@@ -28,11 +32,21 @@ class CrossEntropyLoss:
         loss = -np.sum(y_true * np.log(clipped)) / batch_size
         return loss
 
-    def backward(self):
+    def backward(self, logits=None, y_true=None):
         """
         Gradient of cross-entropy w.r.t. logits.
         Combined softmax + cross-entropy gradient: (softmax_output - y_true)
+        Can be called with (logits, y_true) directly, or after forward().
         """
+        if logits is not None and y_true is not None:
+            # called directly with logits — compute probs on the fly
+            self.probs = softmax(logits)
+            self.y_true = y_true
+        elif self.probs is None:
+            raise ValueError(
+                "CrossEntropyLoss.backward() called before forward(). "
+                "Either call forward() first, or pass (logits, y_true) to backward()."
+            )
         return self.probs - self.y_true
 
 
@@ -41,6 +55,10 @@ class MSELoss:
     Mean Squared Error loss.
     Operates directly on logits (no softmax).
     """
+
+    def __init__(self):
+        self.logits = None
+        self.y_true = None
 
     def forward(self, logits, y_true):
         """
@@ -55,11 +73,20 @@ class MSELoss:
         loss = np.mean(np.sum(diff ** 2, axis=1))
         return loss
 
-    def backward(self):
+    def backward(self, logits=None, y_true=None):
         """
         Gradient of MSE w.r.t. logits.
         d_loss/d_logits = 2 * (logits - y_true) / num_classes
+        Can be called with (logits, y_true) directly, or after forward().
         """
+        if logits is not None and y_true is not None:
+            self.logits = logits
+            self.y_true = y_true
+        elif self.logits is None:
+            raise ValueError(
+                "MSELoss.backward() called before forward(). "
+                "Either call forward() first, or pass (logits, y_true) to backward()."
+            )
         n_classes = self.logits.shape[1]
         return 2.0 * (self.logits - self.y_true) / n_classes
 

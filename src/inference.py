@@ -22,7 +22,8 @@ def parse_arguments():
     """
     parser = argparse.ArgumentParser(description='Run inference on test set')
 
-    parser.add_argument('--model_path', type=str, default='best_model.npy',
+    parser.add_argument('--model_path', type=str,
+                        default=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'best_model.npy'),
                         help='Path to saved model weights (.npy file)')
 
     parser.add_argument('-d', '--dataset', type=str, default='fashion_mnist',
@@ -131,11 +132,8 @@ def main():
     weights = load_model(args.model_path)
     model.set_weights(weights)
 
-    # also save in the expected format
-    best_weights = model.get_weights()
-    np.save("best_model.npy", best_weights)
 
-    # evaluate
+
     print("Running evaluation...")
     results = evaluate_model(model, X_test, y_test)
 
