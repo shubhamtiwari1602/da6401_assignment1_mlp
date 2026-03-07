@@ -30,8 +30,10 @@ class CrossEntropyLoss:
         # handle one-hot vs label indices
         if y_true.ndim == 1:
             # labels provided: extract probs for the correct classes
-            clipped = np.clip(self.probs[np.arange(batch_size), y_true.astype(int)], 1e-12, 1.0)
-            loss = -np.mean(np.log(clipped))
+            # we use advanced indexing to pick the prob of each correct class
+            # clipped for log stability
+            clipped_probs = np.clip(self.probs[np.arange(batch_size), y_true.astype(int)], 1e-12, 1.0)
+            loss = -np.mean(np.log(clipped_probs))
         else:
             # one-hot provided
             clipped = np.clip(self.probs, 1e-12, 1.0 - 1e-12)

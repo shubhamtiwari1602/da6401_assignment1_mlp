@@ -125,6 +125,7 @@ def main():
     print("Loading data...")
     _, _, _, _, X_test, y_test = load_data(args.dataset)
     print(f"Test samples: {X_test.shape[0]}")
+    print(f"Data stats: mean={np.mean(X_test):.4f}, std={np.std(X_test):.4f}, min={np.min(X_test):.4f}, max={np.max(X_test):.4f}")
 
     # load saved weights
     print(f"Loading weights from {args.model_path}...")
