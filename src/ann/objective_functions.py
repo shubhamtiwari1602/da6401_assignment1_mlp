@@ -27,9 +27,15 @@ class CrossEntropyLoss:
         self.y_true = y_true
         batch_size = logits.shape[0]
 
-        # clip to avoid log(0)
-        clipped = np.clip(self.probs, 1e-12, 1.0 - 1e-12)
-        loss = -np.sum(y_true * np.log(clipped)) / batch_size
+        # handle one-hot vs label indices
+        if y_true.ndim == 1:
+            # labels provided: extract probs for the correct classes
+            clipped = np.clip(self.probs[np.arange(batch_size), y_true.astype(int)], 1e-12, 1.0)
+            loss = -np.mean(np.log(clipped))
+        else:
+            # one-hot provided
+            clipped = np.clip(self.probs, 1e-12, 1.0 - 1e-12)
+            loss = -np.sum(y_true * np.log(clipped)) / batch_size
         return loss
 
     def backward(self, logits=None, y_true=None):
@@ -84,7 +90,18 @@ class MSELoss:
         """
         self.logits = logits
         self.y_true = y_true
-        diff = logits - y_true
+
+        if y_true.ndim == 1:
+            # labels provided: convert to one-hot for MSE
+            batch_size = logits.shape[0]
+            num_classes = logits.shape[1]
+            oh = np.zeros_like(logits)
+            oh[np.arange(batch_size), y_true.astype(int)] = 1.0
+            diff = logits - oh
+        else:
+            # one-hot provided
+            diff = logits - y_true
+
         loss = np.mean(np.sum(diff ** 2, axis=1))
         return loss
 

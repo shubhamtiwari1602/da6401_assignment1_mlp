@@ -93,7 +93,10 @@ def evaluate_model(model, X_test, y_test):
 
     # get predictions
     preds = np.argmax(logits, axis=1)
-    targets = np.argmax(y_test, axis=1)
+    if y_test.ndim == 1:
+        targets = y_test.astype(int)
+    else:
+        targets = np.argmax(y_test, axis=1)
 
     # compute metrics
     acc = accuracy_score(targets, preds)
@@ -123,16 +126,26 @@ def main():
     _, _, _, _, X_test, y_test = load_data(args.dataset)
     print(f"Test samples: {X_test.shape[0]}")
 
-    # rebuild the model with same architecture
-    print("Building model...")
-    model = NeuralNetwork(args)
-
     # load saved weights
     print(f"Loading weights from {args.model_path}...")
     weights = load_model(args.model_path)
+
+    # deduce architecture from weights for robustness
+    # weights keys are W0, b0, W1, b1...
+    num_weight_matrices = sum(1 for k in weights.keys() if k.startswith('W'))
+    args.num_layers = num_weight_matrices - 1  # num_hidden_layers
+    
+    hidden_size = []
+    for i in range(args.num_layers):
+        hidden_size.append(weights[f"W{i}"].shape[1])
+    args.hidden_size = hidden_size
+    
+    print(f"Detected architecture: num_layers={args.num_layers}, hidden_size={args.hidden_size}")
+
+    # rebuild the model with detected architecture
+    print("Building model...")
+    model = NeuralNetwork(args)
     model.set_weights(weights)
-
-
 
     print("Running evaluation...")
     results = evaluate_model(model, X_test, y_test)
