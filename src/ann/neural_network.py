@@ -69,6 +69,11 @@ class NeuralNetwork:
         b is batch size, D_in is input dimension, D_out is output dimension.
         """
         out = np.array(X, dtype=float)
+        # fallback normalization if data looks like unscaled pixels [0, 255]
+        # standardized/normalized data usually has mean < 1.0
+        if np.mean(np.abs(out)) > 1.0:
+            out = out / 255.0
+            
         for layer in self.layers:
             out = layer.forward(out)
         return out
