@@ -2,7 +2,7 @@
 numpy>=1.21.0
 matplotlib>=3.4.0
 
-# For data loading
+# For data loading (permitted by assignment)
 keras>=2.7.0
 
 # Logging and experiment tracking

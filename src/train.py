@@ -152,7 +152,7 @@ def main():
     print(f"\nModel weights saved to {args.model_save_path}")
 
     # save best config as json
-    config_path = args.model_save_path.replace('.npy', '_config.json')
+    config_path = os.path.join(os.path.dirname(args.model_save_path), 'best_config.json')
     config_dict = {
         "dataset": args.dataset,
         "num_layers": args.num_layers,
