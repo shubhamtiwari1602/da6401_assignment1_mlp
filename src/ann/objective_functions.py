@@ -48,7 +48,21 @@ class CrossEntropyLoss:
                 "Either call forward() first, or pass (logits, y_true) to backward()."
             )
         batch_size = self.probs.shape[0]
-        return (self.probs - self.y_true) / batch_size
+        # check if y_true is one-hot or class indices
+        if y_true is not None:
+             y_target = y_true
+        else:
+             y_target = self.y_true
+
+        if y_target.ndim == 1:
+            # labels provided — use index-based gradient
+            d_logits = self.probs.copy()
+            d_logits[np.arange(batch_size), y_target.astype(int)] -= 1.0
+        else:
+            # one-hot provided
+            d_logits = self.probs - y_target
+
+        return d_logits / batch_size
 
 
 class MSELoss:
@@ -89,7 +103,22 @@ class MSELoss:
                 "Either call forward() first, or pass (logits, y_true) to backward()."
             )
         batch_size = self.logits.shape[0]
-        return 2.0 * (self.logits - self.y_true) / batch_size
+        # check if y_true is one-hot or class indices
+        if y_true is not None:
+             y_target = y_true
+        else:
+             y_target = self.y_true
+
+        if y_target.ndim == 1:
+            # labels provided — convert to one-hot for subtraction
+            oh = np.zeros_like(self.logits)
+            oh[np.arange(batch_size), y_target.astype(int)] = 1.0
+            diff = self.logits - oh
+        else:
+            # one-hot provided
+            diff = self.logits - y_target
+
+        return 2.0 * diff / batch_size
 
 
 def get_loss(name):
