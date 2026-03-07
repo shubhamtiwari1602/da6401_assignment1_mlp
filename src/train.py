@@ -64,8 +64,8 @@ def parse_arguments():
     parser.add_argument('-w_p', '--wandb_project', type=str, default='da6401_assignment1',
                         help='Weights and Biases project name')
 
-    parser.add_argument('--model_save_path', type=str, default='best_model.npy',
-                        help='Path to save the best model weights (default: best_model.npy)')
+    parser.add_argument('--model_save_path', type=str, default='model.npy',
+                        help='Path to save the model weights (default: model.npy)')
 
     return parser.parse_args()
 
