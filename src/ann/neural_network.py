@@ -68,7 +68,10 @@ class NeuralNetwork:
         X is shape (b, D_in) and output is shape (b, D_out).
         b is batch size, D_in is input dimension, D_out is output dimension.
         """
-        out = X
+        out = np.array(X, dtype=float)
+        if np.max(out) > 2.0:
+            out = out / 255.0
+            
         for layer in self.layers:
             out = layer.forward(out)
         return out
